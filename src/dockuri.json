@@ -1,0 +1,158 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "emllm-dun",
+  "version": "1.0.0",
+  "repository": "https://github.com/emllm/dun",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "fold_dun_text",
+      "uri": "proc://emllm-dun/fold-text/v1",
+      "description": "Lowercase text and strip diacritics (including Polish ł -> l) for offline routing.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/routing.py:fold",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "tokenize_dun_text",
+      "uri": "proc://emllm-dun/tokenize-text/v1",
+      "description": "Tokenize folded text into alphanumeric tokens of length at least 2.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/routing.py:tokens",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    {
+      "id": "parse_dun_requirement_name",
+      "uri": "proc://emllm-dun/parse-requirement-name/v1",
+      "description": "Strip extras and version constraints from a PEP 508 requirement string.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/packages.py:parse_requirement_name",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requirement"
+        ],
+        "properties": {
+          "requirement": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "map_dun_dist_to_module",
+      "uri": "proc://emllm-dun/map-dist-to-module/v1",
+      "description": "Map a PyPI distribution name or requirement string to its importable Python module name.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/packages.py:dist_to_module",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dist_or_requirement"
+        ],
+        "properties": {
+          "dist_or_requirement": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "map_dun_module_to_dist",
+      "uri": "proc://emllm-dun/map-module-to-dist/v1",
+      "description": "Map an importable Python module name to its canonical PyPI distribution name.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/packages.py:module_to_dist",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module_name"
+        ],
+        "properties": {
+          "module_name": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "check_dun_stdlib_module",
+      "uri": "proc://emllm-dun/check-stdlib-module/v1",
+      "description": "Return whether a module or distribution name resolves to a Python standard library module.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/dun/packages.py:is_stdlib_module",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "boolean"
+      }
+    }
+  ]
+}
